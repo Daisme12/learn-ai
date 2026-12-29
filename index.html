@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mentor Thực Chiến AI Engineer 1-1 — Giáo Trình 30 Buổi</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <button id="mobileMenuBtn" class="icon-btn" aria-label="Mở menu">☰</button>
+      <span class="mobile-title">AI Engineer 1-1 (30 Buổi)</span>
+      <button id="mobileThemeBtn" class="icon-btn" aria-label="Đổi giao diện">🌓</button>
+    </header>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand" id="goHomeBtn" role="button" tabindex="0">
+          <div class="brand-badge">AI</div>
+          <div>
+            <div class="brand-title">AI Engineer 1-1</div>
+            <div class="brand-sub">Lộ trình 30 buổi thực chiến</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="themeToggle" class="icon-btn" title="Đổi Light/Dark mode">🌓</button>
+          <button id="collapseSidebarBtn" class="icon-btn" title="Ẩn menu bên trái (Thu gọn)">☰</button>
+        </div>
+      </div>
+
+      <div class="sidebar-progress">
+        <div class="progress-meta">
+          <span>Tiến độ hoàn thành</span>
+          <strong id="progressText">0 / 30 buổi</strong>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-nav-tabs">
+        <button class="nav-tab active" data-view="dashboard">Tổng quan</button>
+        <button class="nav-tab" data-view="plan">Kế hoạch</button>
+        <button class="nav-tab" data-view="github">Kho GitHub</button>
+      </div>
+
+      <div class="sidebar-search">
+        <input type="text" id="searchInput" placeholder="Tìm buổi học, chủ đề, công nghệ..." />
+        <div class="filter-pills">
+          <button class="filter-pill active" data-filter="all">Tất cả</button>
+          <button class="filter-pill" data-filter="Lý thuyết">Lý thuyết</button>
+          <button class="filter-pill" data-filter="Thực hành">Thực hành</button>
+        </div>
+      </div>
+
+      <nav id="moduleNav" class="module-nav" aria-label="Danh sách 30 buổi học"></nav>
+    </aside>
+
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="floating-toolbar">
+        <button id="expandSidebarBtn" class="float-btn float-hamburger" title="Hiện menu bên trái">☰ Menu</button>
+        <button id="openNoteBtn" class="float-btn float-note-btn" title="Mở sổ ghi chú cá nhân (lưu cục bộ trên máy)">
+          📝 Ghi chú <span id="noteBadge" class="note-badge" style="display:none;">0</span>
+        </button>
+      </div>
+      <div id="contentRoot" class="content-container">
+        <div class="loading-state">Đang tải giáo trình 30 buổi...</div>
+      </div>
+    </main>
+
+    <!-- Local Notes Drawer (Zero Database - localStorage + Export MD/JSON) -->
+    <aside id="noteDrawer" class="note-drawer" aria-label="Sổ ghi chú cá nhân">
+      <div class="note-drawer-header">
+        <div>
+          <div class="note-drawer-title">📝 Ghi chú học tập (Local)</div>
+          <div class="note-drawer-sub">Tự động lưu trên máy (localStorage) — không cần database</div>
+        </div>
+        <button id="closeNoteBtn" class="icon-btn" title="Đóng ghi chú">✕</button>
+      </div>
+
+      <div class="note-tabs">
+        <button class="note-tab active" data-note-tab="current" id="noteTabCurrent">Buổi hiện tại</button>
+        <button class="note-tab" data-note-tab="all" id="noteTabAll">Tất cả ghi chú</button>
+      </div>
+
+      <div id="noteCurrentPane" class="note-pane">
+        <div class="note-context-bar">
+          <strong id="noteSessionLabel">Ghi chú chung</strong>
+          <span id="noteSaveStatus" class="note-save-status">Đã lưu cục bộ ✓</span>
+        </div>
+        <textarea
+          id="noteTextarea"
+          class="note-textarea"
+          placeholder="Ghi lại ý chính, công thức cần nhớ, lỗi đã gặp, link tài liệu hoặc câu hỏi để hỏi Mentor 1-1...&#10;&#10;(Tự động lưu ngay vào máy của bạn — deploy tĩnh lên Vercel vẫn giữ nguyên dữ liệu trên trình duyệt!)"
+        ></textarea>
+        <div class="note-quick-tags">
+          <button type="button" class="quick-tag-btn" data-insert="- Ý chính: ">+ Ý chính</button>
+          <button type="button" class="quick-tag-btn" data-insert="- Câu hỏi cho Mentor: ">+ Hỏi Mentor</button>
+          <button type="button" class="quick-tag-btn" data-insert="- Lỗi & cách sửa: ">+ Lỗi &amp; Fix</button>
+        </div>
+      </div>
+
+      <div id="noteAllPane" class="note-pane" style="display:none;">
+        <div id="noteAllList" class="note-all-list"></div>
+      </div>
+
+      <div class="note-drawer-footer">
+        <button id="exportMdBtn" class="btn" title="Tải toàn bộ ghi chú ra file Markdown (.md) để lưu trữ hoặc nạp Vector DB">⬇ Tải .MD</button>
+        <button id="exportJsonBtn" class="btn" title="Sao lưu toàn bộ ghi chú + tiến độ ra file JSON">⬇ Backup JSON</button>
+        <label class="btn" style="cursor:pointer;" title="Khôi phục ghi chú + tiến độ từ file JSON">
+          ⬆ Khôi phục
+          <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+        </label>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
